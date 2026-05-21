@@ -1,0 +1,119 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">POS Checkout</h1>
+    <p style="color: #94a3b8; font-size: 0.875rem; margin-top: 4px;">Conduct a customer transaction. Deducts stock and logs revenue.</p>
+  </div>
+  <div>
+    <a href="<%= root_path %>" class="btn btn-secondary">Cancel</a>
+  </div>
+</div>
+
+<%= form_with url: checkout_path, method: :post, local: true do %>
+  <div class="pos-grid">
+    <div class="section-box">
+      <div class="section-title">Available Books in Stock</div>
+      
+      <% if @books.any? %>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title & Author</th>
+                <th>Retail Price</th>
+                <th>In Stock</th>
+                <th style="width: 120px; text-align: center;">Purchase Qty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @books.each do |book| %>
+                <tr class="book-row" data-price="<%= book.price %>" data-stock="<%= book.stock %>">
+                  <td>
+                    <div style="font-weight: 600; color: #ffffff;"><%= book.title %></div>
+                    <div style="font-size: 0.75rem; color: #94a3b8;"><%= book.author %></div>
+                  </td>
+                  <td style="font-weight: 500;">$<%= number_with_precision(book.price, precision: 2) %></td>
+                  <td style="color: #94a3b8;"><%= book.stock %> units</td>
+                  <td style="text-align: center;">
+                    <%= number_field_tag "quantities[#{book.id}]", 0, min: 0, max: book.stock, class: "pos-qty-input quantity-selector", data: { book_id: book.id } %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p style="color: #94a3b8; font-size: 0.875rem; padding: 20px 0;">No books are currently in stock. Please restock books before performing a sale.</p>
+      <% end %>
+    </div>
+
+    <div>
+      <div class="pos-cart-panel">
+        <div class="section-title" style="margin-bottom: 24px;">Checkout Summary</div>
+        
+        <div class="form-group">
+          <label class="form-label" for="customer_id">Select Customer</label>
+          <select name="customer_id" id="customer_id" class="form-input" required>
+            <option value="" disabled selected>-- Choose Customer --</option>
+            <% @customers.each do |customer| %>
+              <option value="<%= customer.id %>"><%= customer.name %> (<%= customer.email %>)</option>
+            <% end %>
+          </select>
+          <div style="margin-top: 10px; font-size: 0.75rem;">
+            Or <a href="<%= new_customer_path %>" style="color: #6366f1; text-decoration: underline;">create a new customer</a> first.
+          </div>
+        </div>
+
+        <div class="pos-totals">
+          <div class="pos-total-row" style="margin-bottom: 12px; font-size: 0.95rem; font-weight: 500; color: #94a3b8;">
+            <span>Selected Items:</span>
+            <span id="selected-count">0</span>
+          </div>
+          <div class="pos-total-row">
+            <span>Estimated Total:</span>
+            <span style="color: #6366f1;" id="estimated-total">$0.00</span>
+          </div>
+        </div>
+
+        <%= submit_tag "Complete Transaction", class: "btn btn-primary", style: "width: 100%; padding: 14px; font-size: 1rem;", id: "submit-button", disabled: true %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener("turbo:load", function() {
+    const qtyInputs = document.querySelectorAll(".quantity-selector");
+    const selectedCountSpan = document.getElementById("selected-count");
+    const estimatedTotalSpan = document.getElementById("estimated-total");
+    const submitBtn = document.getElementById("submit-button");
+
+    function updateSummary() {
+      let total = 0;
+      let count = 0;
+
+      qtyInputs.forEach(input => {
+        const qty = parseInt(input.value) || 0;
+        if (qty > 0) {
+          const row = input.closest(".book-row");
+          const price = parseFloat(row.getAttribute("data-price")) || 0;
+          total += price * qty;
+          count += qty;
+        }
+      });
+
+      selectedCountSpan.textContent = count;
+      estimatedTotalSpan.textContent = "$" + total.toFixed(2);
+      
+      if (count > 0) {
+        submitBtn.removeAttribute("disabled");
+      } else {
+        submitBtn.setAttribute("disabled", "true");
+      }
+    }
+
+    qtyInputs.forEach(input => {
+      input.addEventListener("input", updateSummary);
+      input.addEventListener("change", updateSummary);
+    });
+  });
+</script>

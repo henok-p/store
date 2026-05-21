@@ -1,0 +1,65 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Customer Profile: <%= @customer.name %></h1>
+    <p style="color: #94a3b8; font-size: 0.875rem; margin-top: 4px;">Detailed client card and purchase log.</p>
+  </div>
+  <div>
+    <a href="<%= customers_path %>" class="btn btn-secondary">Back to Directory</a>
+  </div>
+</div>
+
+<div class="detail-header">
+  <h2 style="font-size: 1.25rem; font-weight: 600;"><%= @customer.name %></h2>
+  <div class="detail-meta-grid">
+    <div class="detail-meta-item">
+      <span class="detail-meta-label">Email Address</span>
+      <span class="detail-meta-value"><%= @customer.email %></span>
+    </div>
+    <div class="detail-meta-item">
+      <span class="detail-meta-label">Total Transactions</span>
+      <span class="detail-meta-value"><%= @orders.count %> orders</span>
+    </div>
+    <div class="detail-meta-item">
+      <span class="detail-meta-label">Lifetime Value (LTV)</span>
+      <span class="detail-meta-value" style="color: #34d399;">$<%= number_with_precision(@orders.sum(:total_amount), precision: 2) %></span>
+    </div>
+    <div class="detail-meta-item">
+      <span class="detail-meta-label">Total Profit Contribution</span>
+      <span class="detail-meta-value" style="color: #6366f1;">$<%= number_with_precision(@orders.sum(:profit), precision: 2) %></span>
+    </div>
+  </div>
+</div>
+
+<div class="section-box">
+  <div class="section-title">Order History</div>
+  <% if @orders.any? %>
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Date Placed</th>
+            <th>Total Amount</th>
+            <th>Profit</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @orders.each do |order| %>
+            <tr>
+              <td>#<%= order.id %></td>
+              <td><%= order.created_at.strftime("%B %d, %Y %I:%M %p") %></td>
+              <td style="font-weight: 600; color: #ffffff;">$<%= number_with_precision(order.total_amount, precision: 2) %></td>
+              <td style="color: #34d399; font-weight: 600;">+$<%= number_with_precision(order.profit, precision: 2) %></td>
+              <td>
+                <a href="<%= order_path(order) %>" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">View Invoice</a>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p style="color: #94a3b8; font-size: 0.875rem;">This customer hasn't placed any orders yet.</p>
+  <% end %>
+</div>

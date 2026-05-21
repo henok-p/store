@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Bookstore Hub</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Bookstore Hub">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="app-header">
+      <div class="nav-container">
+        <a href="<%= root_path %>" class="brand">Bookstore<span>Hub</span></a>
+        <nav class="nav-links">
+          <a href="<%= root_path %>" class="nav-item">Dashboard</a>
+          <a href="<%= books_path %>" class="nav-item">Books</a>
+          <a href="<%= customers_path %>" class="nav-item">Customers</a>
+          <a href="<%= orders_path %>" class="nav-item">Orders</a>
+          <a href="<%= new_checkout_path %>" class="nav-item btn-pos">POS Checkout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <% if flash[:notice] %>
+        <div class="alert alert-success">
+          <%= flash[:notice] %>
+        </div>
+      <% end %>
+      <% if flash[:alert] %>
+        <div class="alert alert-danger">
+          <%= flash[:alert] %>
+        </div>
+      <% end %>
+      
+      <%= yield %>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Customers Directory</h1>
+    <p style="color: #94a3b8; font-size: 0.875rem; margin-top: 4px;">Manage buyer records and track lifetime expenditures.</p>
+  </div>
+  <div>
+    <a href="<%= new_customer_path %>" class="btn btn-primary">Add New Customer</a>
+  </div>
+</div>
+
+<div class="section-box">
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Total Purchases</th>
+          <th>Lifetime Spent</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @customers.each do |customer| %>
+          <% spent = customer.orders.sum(:total_amount) %>
+          <tr>
+            <td style="font-weight: 600; color: #ffffff;"><%= customer.name %></td>
+            <td><%= customer.email %></td>
+            <td><%= customer.orders.count %> orders</td>
+            <td style="color: #34d399; font-weight: 600;">$<%= number_with_precision(spent, precision: 2) %></td>
+            <td>
+              <div class="row-actions">
+                <a href="<%= customer_path(customer) %>" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">View Profile</a>
+                <a href="<%= edit_customer_path(customer) %>" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">Edit</a>
+                <%= button_to "Delete", customer_path(customer), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-danger", style: "padding: 6px 12px; font-size: 0.75rem;" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

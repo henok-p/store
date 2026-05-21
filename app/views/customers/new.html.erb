@@ -1,0 +1,38 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Add New Customer</h1>
+    <p style="color: #94a3b8; font-size: 0.875rem; margin-top: 4px;">Register a customer profile for order management.</p>
+  </div>
+  <div>
+    <a href="<%= customers_path %>" class="btn btn-secondary">Back to Directory</a>
+  </div>
+</div>
+
+<div class="form-container">
+  <%= form_with model: @customer, local: true do |f| %>
+    <% if @customer.errors.any? %>
+      <div class="alert alert-danger">
+        <h4>Errors prohibited this customer from being saved:</h4>
+        <ul>
+          <% @customer.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group">
+      <%= f.label :name, class: "form-label" %>
+      <%= f.text_field :name, class: "form-input", placeholder: "e.g., Jane Doe" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :email, class: "form-label" %>
+      <%= f.email_field :email, class: "form-input", placeholder: "jane.doe@example.com" %>
+    </div>
+
+    <div class="form-submit-bar">
+      <%= f.submit "Create Customer", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

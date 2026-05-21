@@ -1,0 +1,50 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Book Inventory</h1>
+    <p style="color: #94a3b8; font-size: 0.875rem; margin-top: 4px;">Manage wholesale buying, retail selling prices, and current stock.</p>
+  </div>
+  <div>
+    <a href="<%= new_book_path %>" class="btn btn-primary">Add New Book</a>
+  </div>
+</div>
+
+<div class="section-box">
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Retail Price</th>
+          <th>Wholesale Cost</th>
+          <th>Current Stock</th>
+          <th>Profit Margin</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @books.each do |book| %>
+          <% margin = book.price > 0 ? ((book.price - book.cost_price) / book.price * 100) : 0 %>
+          <tr>
+            <td style="font-weight: 600; color: #ffffff;"><%= book.title %></td>
+            <td><%= book.author %></td>
+            <td>$<%= number_with_precision(book.price, precision: 2) %></td>
+            <td>$<%= number_with_precision(book.cost_price, precision: 2) %></td>
+            <td style="<%= book.stock < 5 ? 'color: #f87171; font-weight: 600;' : '' %>">
+              <%= book.stock %> units
+            </td>
+            <td style="color: #34d399; font-weight: 600;">
+              <%= number_to_percentage(margin, precision: 1) %>
+            </td>
+            <td>
+              <div class="row-actions">
+                <a href="<%= edit_book_path(book) %>" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">Edit & Restock</a>
+                <%= button_to "Delete", book_path(book), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-danger", style: "padding: 6px 12px; font-size: 0.75rem;" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

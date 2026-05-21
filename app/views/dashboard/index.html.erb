@@ -1,0 +1,134 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Business Overview</h1>
+    <p style="color: #94a3b8; font-size: 0.875rem; margin-top: 4px;">Real-time performance metrics and bookstore activity.</p>
+  </div>
+  <div>
+    <a href="<%= new_checkout_path %>" class="btn btn-primary">Process New Sale</a>
+  </div>
+</div>
+
+<div class="metrics-grid">
+  <div class="metric-card">
+    <span class="metric-label">Total Revenue</span>
+    <span class="metric-value">$<%= number_with_precision(@total_revenue, precision: 2) %></span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">Net Profit</span>
+    <span class="metric-value profit">+$<%= number_with_precision(@total_profit, precision: 2) %></span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">Active Orders</span>
+    <span class="metric-value"><%= @total_orders %></span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">Books In Stock</span>
+    <span class="metric-value"><%= @total_stock %></span>
+  </div>
+</div>
+
+<div class="dashboard-sections" style="margin-bottom: 40px;">
+  <div class="section-box">
+    <div class="section-title">
+      <span>Low Stock Alerts</span>
+      <% if @low_stock_books.any? %>
+        <span class="badge-alert"><%= @low_stock_books.count %> items low</span>
+      <% end %>
+    </div>
+    
+    <% if @low_stock_books.any? %>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Stock</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @low_stock_books.each do |book| %>
+              <tr>
+                <td style="font-weight: 600;"><%= book.title %></td>
+                <td><%= book.author %></td>
+                <td style="color: #f87171; font-weight: 600;"><%= book.stock %> left</td>
+                <td>
+                  <a href="<%= edit_book_path(book) %>" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">Restock</a>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p style="color: #94a3b8; font-size: 0.875rem;">All books are sufficiently stocked.</p>
+    <% end %>
+  </div>
+
+  <div class="section-box">
+    <div class="section-title">Top Selling Books</div>
+    <% if @top_books.any? %>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Sold Qty</th>
+              <th>Retail Price</th>
+              <th>Net Profit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @top_books.each do |book| %>
+              <tr>
+                <td style="font-weight: 600;"><%= book.title %></td>
+                <td><%= book.sold_qty %> sold</td>
+                <td>$<%= number_with_precision(book.price, precision: 2) %></td>
+                <td style="color: #34d399; font-weight: 600;">+$<%= number_with_precision(book.book_profit, precision: 2) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p style="color: #94a3b8; font-size: 0.875rem;">No sales recorded yet.</p>
+    <% end %>
+  </div>
+</div>
+
+<div class="section-box">
+  <div class="section-title">Recent Orders</div>
+  <% if @recent_orders.any? %>
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Placed At</th>
+            <th>Total Price</th>
+            <th>Order Profit</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @recent_orders.each do |order| %>
+            <tr>
+              <td>#<%= order.id %></td>
+              <td><%= order.customer ? order.customer.name : "Walk-in Customer" %></td>
+              <td><%= order.created_at.strftime("%b %d, %Y %I:%M %p") %></td>
+              <td style="font-weight: 600; color: #ffffff;">$<%= number_with_precision(order.total_amount, precision: 2) %></td>
+              <td style="color: #34d399; font-weight: 600;">+$<%= number_with_precision(order.profit, precision: 2) %></td>
+              <td>
+                <a href="<%= order_path(order) %>" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;">Details</a>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p style="color: #94a3b8; font-size: 0.875rem;">No sales recorded yet.</p>
+  <% end %>
+</div>
